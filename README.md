@@ -1,5 +1,7 @@
 # factory-twin
 
+[![CI](https://github.com/orest-zarutskyi/factory-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/orest-zarutskyi/factory-twin/actions/workflows/ci.yml)
+
 Digital twin of a transformer assembly cell built on NVIDIA Omniverse / Isaac Sim 6.2:
 CAD → USD, SimReady assets, cobot + human operator, camera coverage, synthetic data with a sim-to-real
 experiment, ROS 2, discrete-event simulation, live telemetry, and an MCP agent over the twin.
@@ -42,9 +44,9 @@ Isaac Sim scripts run through Isaac Sim's own `python.bat`, not the system Pytho
 | What | Where |
 |------|-------|
 | Isaac Sim | `D:\apps\nvidia\isaac-sim-6.2.0\` |
-| USD assets | `D:\root\storage\usd\{cad_raw,converted,simready}` |
-| Datasets | `D:\root\ml\datasets\synthetic\` |
-| Models | `D:\root\ml\models\` |
+| USD assets (`USD_ROOT`) | `D:\root\library\usd\{cad_raw,converted,simready}` |
+| Datasets (`DATASETS_ROOT`) | `D:\root\library\datasets\factory_twin\` |
+| Models (`MODELS_ROOT`) | `D:\root\library\ai-models\factory_twin\` |
 | Renders, videos, mocap | `D:\root\projects\personal\2026\factory_twin\` |
 
 Data paths are read from `.env` via `pipeline/config.py`, never hardcoded. External assets and their licenses: `docs/DATA_SOURCES.md`.

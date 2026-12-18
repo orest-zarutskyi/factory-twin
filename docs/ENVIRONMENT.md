@@ -72,6 +72,11 @@ which covers the HTTP service port (8011) and the python_server port (8226); Kit
 `netsh interface ipv4 show excludedportrange protocol=tcp`. Both servers bind to 127.0.0.1 only.
 The server executes arbitrary Python, so never expose it beyond localhost.
 
+The same applies to standalone scripts: any extension that pulls in the HTTP service (for
+example `omni.kit.converter.cad` in A1) makes Kit exit with code 1. Repo scripts therefore start
+`SimulationApp` through `sim.runner.kit.app_config`, which moves the service to `KIT_HTTP_PORT`
+(`.env`, default 8611) on 127.0.0.1.
+
 Verified 2026-12-18: health check OK (Isaac Sim 6.2.0, 497 extensions), app ready in ~20 s.
 
 ## ROS 2 (from v0.2)

@@ -12,10 +12,10 @@ a short video, and passed exams (`docs/exams/`).
 
 | # | Question | Blocks |
 |---|----------|--------|
-| Q1 | Which GPU / VRAM runs Isaac Sim 6.2? Minimum spec is RTX 4080 / 16 GB; on 12 GB keep sensor counts low and move dataset generation to the cloud. | E2, F1 |
-| Q2 | Source and license of the transformer CAD (STEP) | A1 |
-| Q3 | Real evaluation images for the defect detector (own photos of a physical mock-up, or a licensed public set) | F0 |
-| Q4 | Which cobot model (URDF source + license) | D2 |
+| Q1 | Which GPU / VRAM runs Isaac Sim 6.2? Minimum spec is RTX 4080 / 16 GB; on 12 GB keep sensor counts low and move dataset generation to the cloud. → **RTX 4070 Ti 12 GB** (below spec), see `docs/ENVIRONMENT.md` | E2, F1 |
+| Q2 | Source and license of the transformer CAD (STEP) → **GrabCAD "Transformador Trifásico"** (oil-immersed, 95 products, STEP AP214), public display after written permission from the author, see `docs/DATA_SOURCES.md` | A1 |
+| Q3 | Real evaluation images for the defect detector (own photos of a physical mock-up, or a licensed public set) → **SDNET 2025 bolts/nuts, CC BY 4.0** | F0 |
+| Q4 | Which cobot model (URDF source + license) → **UR10e** (UR ROS 2 description 3.6.1, BSD-3) + Robotiq 2F-140 | D2 |
 | Q5 | Real weekly hours — rescale the estimates below | all |
 
 Record answers in `docs/DATA_SOURCES.md` (data, licenses) and `docs/ENVIRONMENT.md` (machine).
@@ -35,19 +35,19 @@ Record answers in `docs/DATA_SOURCES.md` (data, licenses) and `docs/ENVIRONMENT.
 - [~] **F0.3 CI** (2 h)
   - `.github/workflows/ci.yml`: ruff + pytest on ubuntu-latest with `usd-core` (no GPU, no Kit). Tests marked `isaac` are skipped in CI.
   - DoD: green run on the first push.
-- [ ] **F0.4 Data sources** (3 h, needs Q2–Q4)
+- [~] **F0.4 Data sources** (3 h, needs Q2–Q4)
   - `docs/DATA_SOURCES.md`: every external asset (CAD, URDF, mocap, images, HDRIs) with URL, license, where it is stored.
-  - DoD: no asset enters `D:\root\storage\usd` without a row here.
+  - DoD: no asset enters `USD_ROOT` without a row here.
 
 ## v0.1 — Vertical slice (~4 weeks) → first showcase
 
 Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera coverage, all runnable headless.
 
-- [ ] **A1 CAD → USD** (8 h)
+- [~] **A1 CAD → USD** (8 h)
   - Convert one cell asset (e.g. workstation or core/coil sub-assembly) from STEP with the Isaac Sim CAD Converter (`omni.kit.converter.cad`) in a headless script. Fallbacks: Kitless `usd-convert-cad`, or Houdini.
   - Output to `USD_ROOT/converted`. Metrics: prim count, mesh count, triangles, file size, open time.
   - DoD: script + metrics table in `pipeline/ingest/README.md`.
-- [ ] **A2 Optimize** (8 h)
+- [~] **A2 Optimize** (8 h)
   - Units and axes (`metersPerUnit = 1`, Z-up), instance repeated parts (bolts, washers) via instanceable references or `PointInstancer`, drop parts below a size threshold, fix normals.
   - DoD: before/after table (prims, triangles, open time, viewport FPS).
 - [ ] **B1 SimReady validator core** (12 h)

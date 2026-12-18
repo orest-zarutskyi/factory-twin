@@ -51,5 +51,17 @@ Notes:
   the desktop; compare p50/p95 from runs on an idle machine.
 - Rendering dominates: physics is ~9% of the frame on an empty stage.
 
+## CI (F0.3)
+
+`.github/workflows/ci.yml` runs on every push to `main` and on pull requests: Ubuntu, Python 3.12,
+`pip install -e .[dev]` (usd-core, no GPU, no Kit), `ruff check`, `ruff format --check`,
+`pytest -m "not isaac"`. Isaac Sim runs (smoke, later the J1 runner) stay local.
+
+| Metric | Value |
+|--------|------:|
+| First run (2026-12-18) | success |
+| Tests | 22 passed, 0 skipped |
+| Wall time | ~13 s |
+
 ## Run (J1)
 `D:\apps\nvidia\isaac-sim-6.2.0\python.bat -m sim.runner.run --scene scenes/cell.usda --task coverage --out <dir>`

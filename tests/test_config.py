@@ -18,6 +18,7 @@ FULL = {
     "MODELS_ROOT": "D:/models",
     "MEDIA_ROOT": "D:/media",
     "PXR_AR_DEFAULT_SEARCH_PATH": "D:/usd",
+    "KIT_HTTP_PORT": "8611",
     "MQTT_HOST": "localhost",
     "MQTT_PORT": "1883",
     "OPCUA_ENDPOINT": "opc.tcp://localhost:4840",

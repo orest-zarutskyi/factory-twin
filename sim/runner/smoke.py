@@ -26,6 +26,7 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from pipeline.config import get_settings
+from sim.runner.kit import app_config
 from sim.runner.metrics import resolve_out_dir, summarize_ms, write_metrics
 
 RUN_NAME = "smoke"
@@ -74,13 +75,14 @@ def query_gpu() -> dict[str, str]:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     # Resolve the output dir before the slow Kit startup, so config errors fail fast.
-    media_root = None if args.out else get_settings().require("media_root").media_root
+    settings = get_settings()
+    media_root = None if args.out else settings.require("media_root").media_root
     out_dir = resolve_out_dir(args.out, media_root, RUN_NAME, datetime.now())
 
     t0 = time.perf_counter()
     from isaacsim import SimulationApp
 
-    simulation_app = SimulationApp({"headless": not args.gui})
+    simulation_app = SimulationApp(app_config(settings, headless=not args.gui))
     startup_s = time.perf_counter() - t0
 
     # Kit-dependent imports must follow SimulationApp().

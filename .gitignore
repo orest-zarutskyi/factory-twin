@@ -1,5 +1,5 @@
 # ---------- USD assets ----------
-# Heavy/binary USD lives in D:\root\storage\usd, not in git.
+# Heavy/binary USD lives in USD_ROOT (see .env.example), not in git.
 *.usd
 *.usdc
 *.usdz

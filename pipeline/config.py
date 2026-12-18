@@ -32,6 +32,7 @@ class Settings:
     models_root: Path
     media_root: Path
     ar_search_path: str
+    kit_http_port: int
     mqtt_host: str
     mqtt_port: int
     opcua_endpoint: str
@@ -58,6 +59,7 @@ ENV_KEYS: dict[str, str] = {
     "models_root": "MODELS_ROOT",
     "media_root": "MEDIA_ROOT",
     "ar_search_path": "PXR_AR_DEFAULT_SEARCH_PATH",
+    "kit_http_port": "KIT_HTTP_PORT",
     "mqtt_host": "MQTT_HOST",
     "mqtt_port": "MQTT_PORT",
     "opcua_endpoint": "OPCUA_ENDPOINT",
