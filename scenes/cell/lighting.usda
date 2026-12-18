@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """Cell lighting: neutral dome (no HDRI yet, see docs/DATA_SOURCES.md) and two overhead
+luminaires above the assembly spot and the workstation."""
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Scope "Lights"
+    {
+        def DomeLight "Dome"
+        {
+            color3f inputs:color = (0.92, 0.95, 1)
+            float inputs:intensity = 400
+        }
+
+        def RectLight "Overhead_Assembly" (
+            doc = "Emits along -Z (down)."
+        )
+        {
+            float inputs:height = 0.3
+            float inputs:intensity = 15000
+            float inputs:width = 1.2
+            double3 xformOp:translate = (0, 0, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def RectLight "Overhead_Workstation"
+        {
+            float inputs:height = 0.3
+            float inputs:intensity = 15000
+            float inputs:width = 1.2
+            double3 xformOp:translate = (0, -2, 4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+}

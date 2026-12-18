@@ -13,7 +13,8 @@ dependencies = []
 
 [project.optional-dependencies]
 # usd-core matches the USD shipped with Isaac Sim 6.2 (0.25.11, see docs/ENVIRONMENT.md)
-dev = ["pytest>=8", "ruff>=0.6", "usd-core~=25.11.0"]
+# xacro: expand ROS robot descriptions without ROS (sim/cobot_cell/xacro_urdf.py)
+dev = ["pytest>=8", "ruff>=0.6", "usd-core~=25.11.0", "xacro~=2.2"]
 des = ["simpy>=4.1"]
 telemetry = ["paho-mqtt>=2.1", "asyncua>=1.1"]
 agent = ["mcp>=1.0"]

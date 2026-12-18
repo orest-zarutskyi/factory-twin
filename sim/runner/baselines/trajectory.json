@@ -1,0 +1,119 @@
+{
+  "task": "trajectory",
+  "source": "2026-12-18T23:35:13, Isaac Sim 6.2.0-rc.14+release.52805.02189a84.gl, git 79ebd85e1e1f7421cc136abe3c73da91208bb3f8",
+  "checks": [
+    {
+      "path": "metrics.duration_s",
+      "value": 10.983,
+      "abs_tol": 0.001
+    },
+    {
+      "path": "metrics.modes.feedforward.fk_check_max_mm",
+      "max": 1.0
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.elbow_joint.rms_deg",
+      "value": 0.224138,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.shoulder_lift_joint.rms_deg",
+      "value": 0.327912,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.shoulder_pan_joint.rms_deg",
+      "value": 0.023186,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.wrist_1_joint.rms_deg",
+      "value": 0.097087,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.wrist_2_joint.rms_deg",
+      "value": 0.002427,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.joints.wrist_3_joint.rms_deg",
+      "value": 1.3e-05,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.feedforward.worst_max_deg",
+      "value": 0.5333,
+      "rel_tol": 0.1,
+      "abs_tol": 0.05
+    },
+    {
+      "path": "metrics.modes.feedforward.worst_rms_deg",
+      "value": 0.3279,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.fk_check_max_mm",
+      "max": 1.064
+    },
+    {
+      "path": "metrics.modes.position.joints.elbow_joint.rms_deg",
+      "value": 2.3993,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.joints.shoulder_lift_joint.rms_deg",
+      "value": 3.332289,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.joints.shoulder_pan_joint.rms_deg",
+      "value": 3.534967,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.joints.wrist_1_joint.rms_deg",
+      "value": 2.388494,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.joints.wrist_2_joint.rms_deg",
+      "value": 0.002311,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.joints.wrist_3_joint.rms_deg",
+      "value": 1.2e-05,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "metrics.modes.position.worst_max_deg",
+      "value": 7.9658,
+      "rel_tol": 0.1,
+      "abs_tol": 0.05
+    },
+    {
+      "path": "metrics.modes.position.worst_rms_deg",
+      "value": 3.535,
+      "rel_tol": 0.1,
+      "abs_tol": 0.02
+    },
+    {
+      "path": "status",
+      "equals": "ok"
+    }
+  ]
+}

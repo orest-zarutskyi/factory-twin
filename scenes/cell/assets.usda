@@ -1,0 +1,45 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """Cell assets, referenced by search path: @simready/<name>.usd@ resolves against USD_ROOT.
+A parent Xform carries the placement so the asset's own root transform stays untouched."""
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Xform "Assets"
+    {
+        def Xform "Transformer" (
+            doc = "SimReady transformer (B2). Bounding box 1.65 x 0.99 x 1.78 m, min z = -1.12 in its own frame: lifted to stand on the floor, centred on the assembly spot."
+        )
+        {
+            double3 xformOp:translate = (-0.3, -0.029, 1.12)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "Asset" (
+                prepend references = @simready/transformador_trifasico.usd@
+            )
+            {
+            }
+        }
+
+        def Xform "Cobot" (
+            doc = "UR10e imported from URDF (D2), on the pedestal top (/World/CobotMount). Base yaw 0: the arm's base frame is the world frame shifted to the mount."
+        )
+        {
+            double3 xformOp:translate = (0.9, -1, 0.9)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def "UR10e" (
+                prepend references = @converted/ur10e/ur10e/ur10e.usda@
+                variants = {
+                    string Physics = "physx"
+                }
+            )
+            {
+            }
+        }
+    }
+}

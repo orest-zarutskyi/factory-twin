@@ -1,0 +1,55 @@
+# Camera sets for the cell (E1). Positions and targets in metres, world frame (Z-up).
+# The cell: floor x -4..4, y -3..3; transformer at the origin (1.65 x 0.99 x 1.78 m);
+# workstation top at z 0.9 over x -0.8..0.8, y -2.4..-1.6; cobot on a pedestal at (0.9, -1);
+# aisle y 1.95..2.95. See sim/cobot_cell/README.md.
+
+[grid]
+step_m = 0.05
+# 100 px/m = 1 cm per pixel on the surface: enough to see the operator, tools and parts.
+min_px_per_m = 100
+floor = [-4.0, 4.0, -3.0, 3.0]
+
+# 1080p, 90 deg horizontal field of view (e.g. a 4 mm lens on a 1/2.8" sensor).
+[camera_defaults]
+width = 1920
+height = 1080
+hfov_deg = 90.0
+range_m = 12.0
+
+[[sets]]
+name = "baseline_2"
+note = "Two corner cameras on 3.5 m posts, both aimed at the assembly area."
+
+[[sets.cameras]]
+name = "cam_sw"
+position = [-3.6, -2.8, 3.5]
+target = [0.0, -0.6, 0.4]
+
+[[sets.cameras]]
+name = "cam_ne"
+position = [3.6, 2.8, 3.5]
+target = [0.0, 0.4, 0.4]
+
+[[sets]]
+name = "proposed_4"
+note = "baseline_2 plus a camera over the workstation and one along the aisle."
+
+[[sets.cameras]]
+name = "cam_sw"
+position = [-3.6, -2.8, 3.5]
+target = [0.0, -0.6, 0.4]
+
+[[sets.cameras]]
+name = "cam_ne"
+position = [3.6, 2.8, 3.5]
+target = [0.0, 0.4, 0.4]
+
+[[sets.cameras]]
+name = "cam_ws"
+position = [-0.6, -2.9, 3.0]
+target = [0.0, -1.9, 0.9]
+
+[[sets.cameras]]
+name = "cam_aisle"
+position = [-3.9, 1.5, 3.0]
+target = [0.5, 2.45, 0.0]

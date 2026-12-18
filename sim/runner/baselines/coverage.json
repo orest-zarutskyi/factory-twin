@@ -1,0 +1,134 @@
+{
+  "task": "coverage",
+  "source": "2026-12-18T23:34:08, Isaac Sim 6.2.0-rc.14+release.52805.02189a84.gl, git 79ebd85e1e1f7421cc136abe3c73da91208bb3f8",
+  "checks": [
+    {
+      "path": "metrics.grid.samples",
+      "equals": 19200
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Aisle.best_px_per_m_p50",
+      "value": 86.0,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Aisle.covered_at_res_pct",
+      "value": 35.72,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Aisle.covered_pct",
+      "value": 82.97,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Aisle.redundant_pct",
+      "value": 64.78,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Assembly.best_px_per_m_p50",
+      "value": 118.3,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Assembly.covered_at_res_pct",
+      "value": 84.58,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Assembly.covered_pct",
+      "value": 98.54,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Assembly.redundant_pct",
+      "value": 33.44,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Workstation.best_px_per_m_p50",
+      "value": 122.2,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Workstation.covered_at_res_pct",
+      "value": 86.72,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Workstation.covered_pct",
+      "value": 100.0,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.baseline_2.zones.Workstation.redundant_pct",
+      "value": 83.79,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Aisle.best_px_per_m_p50",
+      "value": 131.1,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Aisle.covered_at_res_pct",
+      "value": 55.12,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Aisle.covered_pct",
+      "value": 100.0,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Aisle.redundant_pct",
+      "value": 75.88,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Assembly.best_px_per_m_p50",
+      "value": 153.6,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Assembly.covered_at_res_pct",
+      "value": 95.37,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Assembly.covered_pct",
+      "value": 99.88,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Assembly.redundant_pct",
+      "value": 90.67,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Workstation.best_px_per_m_p50",
+      "value": 348.1,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Workstation.covered_at_res_pct",
+      "value": 100.0,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Workstation.covered_pct",
+      "value": 100.0,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "metrics.sets.proposed_4.zones.Workstation.redundant_pct",
+      "value": 100.0,
+      "abs_tol": 0.5
+    },
+    {
+      "path": "status",
+      "equals": "ok"
+    }
+  ]
+}

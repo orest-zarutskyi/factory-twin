@@ -1,0 +1,16 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """Transformer assembly cell (D1).
+Sublayers, strongest first: assets (references), lighting, layout (floor, workstation, zones).
+Assets are referenced by search path (@simready/<name>.usd@); the search path is USD_ROOT,
+set from PXR_AR_DEFAULT_SEARCH_PATH in .env. No absolute paths in scene files."""
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [
+        @./cell/assets.usda@,
+        @./cell/lighting.usda@,
+        @./cell/layout.usda@
+    ]
+)

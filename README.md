@@ -6,7 +6,9 @@ Digital twin of a transformer assembly cell built on NVIDIA Omniverse / Isaac Si
 CAD → USD, SimReady assets, cobot + human operator, camera coverage, synthetic data with a sim-to-real
 experiment, ROS 2, discrete-event simulation, live telemetry, and an MCP agent over the twin.
 
-Status: v0.0 (foundation). Plan and progress: [docs/ROADMAP.md](docs/ROADMAP.md).
+Status: v0.1 in review: CAD ingest (A1–A2), SimReady validator and fixer (B1–B3), cell scene
+with a UR10e from URDF (D1–D2), camera coverage (E1), headless runner with regression (J1).
+Plan and progress: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Modules
 

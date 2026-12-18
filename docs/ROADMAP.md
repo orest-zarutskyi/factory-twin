@@ -60,16 +60,16 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
   - DoD: fixed assets pass B1; diff summary printed.
 - [~] **B3 Compare with official validator** (4 h)
   - Run NVIDIA `simready-validate` (e.g. `Robotics-Prop` profile) on the same assets; table of agreements/differences in `pipeline/simready/README.md`.
-- [ ] **D1 Cell scene** (6 h)
+- [~] **D1 Cell scene** (6 h)
   - `scenes/cell.usda`: sublayers for layout, lighting, assets. Assets referenced by search path (`@simready/<name>.usd@`), resolved via `PXR_AR_DEFAULT_SEARCH_PATH` from `.env` — no absolute paths in scenes.
   - DoD: opens in GUI and via the headless runner.
-- [ ] **D2 Cobot from URDF** (10 h)
+- [~] **D2 Cobot from URDF** (10 h)
   - Import the cobot URDF with the Isaac Sim URDF importer, tune joint drives, play a scripted joint trajectory.
   - DoD: joint tracking error table (per joint, RMS), 10 s clip.
-- [ ] **E1 Camera coverage v1** (10 h)
+- [~] **E1 Camera coverage v1** (10 h)
   - Cameras from config; coverage of floor and workstation zones on a grid (raycasts or depth renders); heatmap PNG.
   - DoD: coverage % per zone in `metrics.json` + heatmap.
-- [ ] **J1 Headless runner** (6 h)
+- [~] **J1 Headless runner** (6 h)
   - Single entry: `python.bat -m sim.runner.run --scene scenes/cell.usda --task coverage --out <dir>`; JSON metrics schema; `sim/runner/regress.py` compares to a committed baseline with tolerances.
   - DoD: regression script fails on a deliberate change.
 - [ ] **R0.1 Release v0.1**: module READMEs with metrics, 60–90 s video, exams A1–J1 passed, tag `v0.1`.

@@ -1,0 +1,26 @@
+{
+  "task": "open",
+  "source": "2026-12-18T23:34:57, Isaac Sim 6.2.0-rc.14+release.52805.02189a84.gl, git 79ebd85e1e1f7421cc136abe3c73da91208bb3f8",
+  "checks": [
+    {
+      "path": "metrics.meshes",
+      "equals": 284
+    },
+    {
+      "path": "metrics.open_s",
+      "max": 1.0
+    },
+    {
+      "path": "metrics.prims",
+      "equals": 1767
+    },
+    {
+      "path": "metrics.unresolved_references",
+      "equals": []
+    },
+    {
+      "path": "status",
+      "equals": "ok"
+    }
+  ]
+}
