@@ -33,3 +33,6 @@ jobs:
 
       - name: Pytest
         run: pytest -m "not isaac" -q
+
+      - name: SimReady validator (reference fixture must pass)
+        run: python -m pipeline.simready.validate tests/fixtures/simready/good.usda --json simready-report.json

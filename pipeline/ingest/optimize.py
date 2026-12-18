@@ -100,7 +100,7 @@ def normalize_units(stage: Usd.Stage, scale_fix: float = 1.0) -> dict[str, objec
 # --- 2. instancing ------------------------------------------------------------------------
 
 
-def _internal_ref(prim: Usd.Prim) -> Sdf.Path | None:
+def internal_ref(prim: Usd.Prim) -> Sdf.Path | None:
     """Target of the single internal reference authored on ``prim`` in the root layer."""
     spec = prim.GetStage().GetRootLayer().GetPrimAtPath(prim.GetPath())
     if spec is None:
@@ -147,7 +147,7 @@ def merge_duplicate_sources(stage: Usd.Stage) -> dict[str, object]:
     users: dict[Sdf.Path, list[Usd.Prim]] = {}
     for prim in stage.Traverse():
         if prim.IsInstanceable():
-            target = _internal_ref(prim)
+            target = internal_ref(prim)
             if target is not None:
                 users.setdefault(target, []).append(prim)
 
@@ -219,7 +219,7 @@ def drop_small_parts(stage: Usd.Stage, min_part_size_m: float) -> dict[str, obje
 # --- 4. normals ---------------------------------------------------------------------------
 
 
-def _normals_problem(mesh: UsdGeom.Mesh) -> str | None:
+def normals_problem(mesh: UsdGeom.Mesh) -> str | None:
     primvar = UsdGeom.PrimvarsAPI(mesh).GetPrimvar("normals")
     if primvar and primvar.HasAuthoredValue():
         normals = primvar.ComputeFlattened()
@@ -256,7 +256,7 @@ def fix_normals(stage: Usd.Stage) -> dict[str, object]:
         if not prim.IsA(UsdGeom.Mesh):
             continue
         checked += 1
-        problem = _normals_problem(UsdGeom.Mesh(prim))
+        problem = normals_problem(UsdGeom.Mesh(prim))
         if problem:
             prim.RemoveProperty("primvars:normals")
             prim.RemoveProperty("primvars:normals:indices")

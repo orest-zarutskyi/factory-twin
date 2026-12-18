@@ -1,0 +1,19 @@
+# Fix profile for the SimReady fixtures (tests/test_simready_fix.py).
+taxonomy = "class"
+body = "static"
+default_label = "box"
+default_material = "steel"
+
+[materials.steel]
+density = 7850
+static_friction = 0.6
+dynamic_friction = 0.5
+restitution = 0.2
+
+[materials.zinc]
+density = 7140
+
+[[parts]]
+match = 'bolt'
+label = "bolt"
+material = "zinc"

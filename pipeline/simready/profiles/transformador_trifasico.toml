@@ -1,0 +1,130 @@
+# SimReady fix profile for the three-phase transformer (GrabCAD "Transformador Trifásico").
+# Part names are the converter's prim names: Portuguese CAD names and fastener standards,
+# e.g. tn__DIN933replacedbyDINEN24017M25x121_..., tn__isoladorporcelana1_...
+#
+# Matching: for each drawn mesh the nearest ancestor-or-self whose name matches wins;
+# on one name the first rule below wins, so specific rules come before general ones.
+# Unmatched parts get default_label / default_material.
+
+taxonomy = "class"
+body = "static"                   # a 1.6 m transformer stands on the floor: colliders only
+default_label = "transformer_part"
+default_material = "steel"
+
+# Densities in kg/m^3; dry friction against steel and restitution are textbook approximations,
+# to be tuned against the cobot cell (D).
+[materials.steel]
+density = 7850
+static_friction = 0.6
+dynamic_friction = 0.5
+restitution = 0.2
+
+[materials.copper]
+density = 8960
+static_friction = 0.53
+dynamic_friction = 0.36
+restitution = 0.2
+
+[materials.brass]
+density = 8500
+static_friction = 0.5
+dynamic_friction = 0.44
+restitution = 0.2
+
+[materials.aluminium]
+density = 2700
+static_friction = 0.61
+dynamic_friction = 0.47
+restitution = 0.2
+
+[materials.porcelain]
+density = 2400
+static_friction = 0.5
+dynamic_friction = 0.4
+restitution = 0.1
+
+[materials.wood]
+density = 700
+static_friction = 0.5
+dynamic_friction = 0.4
+restitution = 0.1
+
+[materials.rubber]
+density = 1200
+static_friction = 1.0
+dynamic_friction = 0.8
+restitution = 0.5
+
+# --- fasteners (first: their names also contain part words like "isolador", "placa_id") ---
+
+[[parts]]  # hex nuts: DIN 934/555/439, ISO 4032-4036 (EN 2403x), ASME B18.2.4.2M, "porca"
+match = 'DIN ?(934|555|439)|EN ?2403[2-6]|ISO ?403[2-6]|B18242M|porca'
+label = "nut"
+material = "steel"
+
+[[parts]]  # washers: DIN 125/433, ISO 7089-7094, ASME B18.21.2M lock washers, "rodela"
+match = 'DIN ?(125|433)|ISO ?(708[7-9]|709[0-4])|B18212M|rodela'
+label = "washer"
+material = "steel"
+
+[[parts]]  # bolts and screws: DIN 931/933, ISO 4014/4017, JIS B1101, GB/T 5783, "parafuso", studs
+match = 'DIN ?93[13]|EN ?240(14|17)|ISO ?40(14|17)|JISB1101|GBT ?5783|Screw|Bolt|parafuso|stud'
+label = "bolt"
+material = "steel"
+
+# --- parts ---
+
+[[parts]]
+match = 'isolador'
+label = "bushing"
+material = "porcelain"
+
+[[parts]]  # wooden supports of the tap changer and coils (before "comutador")
+match = 'madeira'
+label = "wood_block"
+material = "wood"
+
+[[parts]]  # tap changer; not the "comutador_e_bobina" assembly (changer and coils together)
+match = 'comutador(?!_e_bobina)'
+label = "tap_changer"
+material = "brass"
+
+[[parts]]  # windings; not the "comutador_e_bobina" assembly
+match = '(?<!comutador_e_)bobina'
+label = "coil"
+material = "copper"
+
+[[parts]]  # lid gaskets (before "tampa")
+match = 'vedacao'
+label = "gasket"
+material = "rubber"
+
+[[parts]]  # lid clamps (before "tampa")
+match = 'presilha'
+label = "clamp"
+material = "steel"
+
+[[parts]]
+match = 'tampa'
+label = "lid"
+material = "steel"
+
+[[parts]]  # tank with radiator fins, 1.65 x 0.99 x 1.13 m
+match = '^tn__Base\d'
+label = "tank"
+material = "steel"
+
+[[parts]]  # small brackets under the tank ("xbase", "peca_xbase")
+match = 'xbase'
+label = "base_bracket"
+material = "steel"
+
+[[parts]]
+match = 'placa_id'
+label = "nameplate"
+material = "aluminium"
+
+[[parts]]
+match = 'aterramento'
+label = "ground_connector"
+material = "copper"

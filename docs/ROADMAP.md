@@ -50,12 +50,12 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 - [~] **A2 Optimize** (8 h)
   - Units and axes (`metersPerUnit = 1`, Z-up), instance repeated parts (bolts, washers) via instanceable references or `PointInstancer`, drop parts below a size threshold, fix normals.
   - DoD: before/after table (prims, triangles, open time, viewport FPS).
-- [ ] **B1 SimReady validator core** (12 h)
+- [~] **B1 SimReady validator core** (12 h)
   - Pure `pxr` (usd-core), importable without Kit. CLI: `python -m pipeline.simready.validate <asset> --json report.json`.
   - ≥ 10 rules, each with an ID; reuse NVIDIA SimReady Foundation IDs where a rule matches (e.g. `SL.003` labels use `SemanticsLabelsAPI`, `SL.TIME.001` no time samples on labels). Groups: stage (units, up axis, defaultPrim), geometry (extents, degenerate faces), physics (CollisionAPI on renderable meshes or a proxy, MassAPI on rigid bodies), semantics, materials bound, relative asset paths.
   - One broken fixture per rule in `tests/fixtures/` + a test.
   - DoD: all rules tested, runs in CI.
-- [ ] **B2 Fixer** (6 h)
+- [~] **B2 Fixer** (6 h)
   - `--fix`: colliders (convex decomposition for dynamic parts, mesh/none for static), mass from density table, class labels from a name map, physics material.
   - DoD: fixed assets pass B1; diff summary printed.
 - [ ] **B3 Compare with official validator** (4 h)

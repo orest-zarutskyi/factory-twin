@@ -6,7 +6,7 @@
 *.usda
 # ...except hand-written text scenes in scenes/
 !scenes/*.usda
-!tests/fixtures/*.usda
+!tests/fixtures/**/*.usda
 
 # ---------- Datasets, renders, media ----------
 datasets/
