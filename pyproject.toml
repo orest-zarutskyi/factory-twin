@@ -7,11 +7,13 @@ name = "factory-twin"
 version = "0.0.0"
 description = "Digital twin of a transformer assembly cell on NVIDIA Omniverse / Isaac Sim"
 requires-python = ">=3.12"
-dependencies = ["python-dotenv>=1.0"]
+# No runtime dependencies: pipeline.config parses .env itself, so the same code runs
+# inside Isaac Sim's python.bat, which does not ship python-dotenv.
+dependencies = []
 
 [project.optional-dependencies]
-# usd-core: match the USD major version shipped with Isaac Sim (see docs/ENVIRONMENT.md)
-dev = ["pytest>=8", "ruff>=0.6", "usd-core"]
+# usd-core matches the USD shipped with Isaac Sim 6.2 (0.25.11, see docs/ENVIRONMENT.md)
+dev = ["pytest>=8", "ruff>=0.6", "usd-core~=25.11.0"]
 des = ["simpy>=4.1"]
 telemetry = ["paho-mqtt>=2.1", "asyncua>=1.1"]
 agent = ["mcp>=1.0"]
@@ -28,4 +30,5 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = ["isaac: needs Isaac Sim (skipped in CI)"]

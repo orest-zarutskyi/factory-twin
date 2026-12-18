@@ -24,15 +24,15 @@ Record answers in `docs/DATA_SOURCES.md` (data, licenses) and `docs/ENVIRONMENT.
 
 ## v0.0 — Foundation (~1 week)
 
-- [ ] **F0.1 Environment check** (4 h)
+- [~] **F0.1 Environment check** (4 h)
   - `sim/runner/smoke.py`: `SimulationApp` headless → new stage → ground plane → step 300 frames → write `metrics.json` (startup s, mean step ms).
   - Fill the "Machine" table in `docs/ENVIRONMENT.md`: GPU, VRAM, driver, Isaac Sim / Kit version, USD version (`pxr.Usd.GetVersion()` inside `python.bat`).
   - DoD: script runs headless and in GUI; numbers recorded.
-- [ ] **F0.2 Tooling** (4 h)
+- [~] **F0.2 Tooling** (4 h)
   - `pipeline/config.py`: loads `.env` (see `.env.example`), typed settings, fails loudly on missing paths.
   - Repo venv (Python 3.12) with `pip install -e .[dev]`; `ruff` and `pytest` configured in `pyproject.toml`.
   - DoD: `ruff check .` clean, `pytest` green, config has tests.
-- [ ] **F0.3 CI** (2 h)
+- [~] **F0.3 CI** (2 h)
   - `.github/workflows/ci.yml`: ruff + pytest on ubuntu-latest with `usd-core` (no GPU, no Kit). Tests marked `isaac` are skipped in CI.
   - DoD: green run on the first push.
 - [ ] **F0.4 Data sources** (3 h, needs Q2–Q4)
