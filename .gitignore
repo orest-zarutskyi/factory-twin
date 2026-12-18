@@ -1,0 +1,65 @@
+# ---------- USD assets ----------
+# Heavy/binary USD lives in D:\root\storage\usd, not in git.
+*.usd
+*.usdc
+*.usdz
+*.usda
+# ...except hand-written text scenes in scenes/
+!scenes/*.usda
+!tests/fixtures/*.usda
+
+# ---------- Datasets, renders, media ----------
+datasets/
+data/
+renders/
+videos/
+mocap/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.exr
+*.hdr
+
+# ---------- ML artifacts ----------
+models/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+
+# ---------- Kit / Omniverse caches & build ----------
+_build/
+_compiler/
+_repo/
+_conan/
+_deps/
+_installer/
+.cache/
+cache/
+logs/
+*.log
+
+# ---------- Python ----------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# ---------- Editors / OS ----------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+.env
