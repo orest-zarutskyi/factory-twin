@@ -3,7 +3,7 @@
 Validator (pure `pxr`, no Kit) and fixer that make assets simulation-ready: units, collisions, mass, semantics, materials.
 Rule IDs follow NVIDIA SimReady Foundation where a rule matches.
 
-Roadmap: B1 Validator core · B2 Fixer · B3 Compare with official `simready-validate`
+Roadmap: B1 Validator core · B2 Fixer · B3 Compare with NVIDIA's SimReady validator
 
 ## Code
 
@@ -14,6 +14,8 @@ Roadmap: B1 Validator core · B2 Fixer · B3 Compare with official `simready-val
 | `fix.py` | Fixer: TOML profile loader, part classification by name, colliders, rigid body, mass from density × volume, labels, physics materials, fallback render materials |
 | `profiles/transformador_trifasico.toml` | Profile for the transformer: 7 materials, 15 name rules |
 | `sim/simready/physx_check.py` | Isaac Sim check of a fixed asset: PhysX height map over the labelled parts, steel pucks dropped on flat spots |
+| `compare.py` | B3: resolves an official SimReady profile to requirement codes from the tier files; compares both validators per fixture and per asset; Markdown tables |
+| `sim/simready/official_validate.py` | B3: runs NVIDIA's validator (profile requirements + those sharing an ID with ours) and ours on the same files inside Kit; writes one JSON |
 | `tests/fixtures/simready/build.py` | Builds `good.usda` and one broken copy per rule (`<ID>.usda`, dots → `_`); `profile.toml` is the fixtures' fix profile |
 
 ## Run
@@ -28,6 +30,10 @@ python -m pipeline.simready.validate <asset.usd> --fix <profile.toml> [--out fix
 
 # B2: PhysX check in Isaac Sim (python.bat, repo root on PYTHONPATH)
 <ISAAC_SIM_ROOT>\python.bat -m sim.simready.physx_check <fixed.usd> [--label lid]
+
+# B3: both validators on the fixtures and assets (Kit), then the tables again from the JSON (venv)
+<ISAAC_SIM_ROOT>\python.bat -m sim.simready.official_validate --fixtures tests/fixtures/simready <asset.usd> ... [--profile Prop-Robotics-Physx] [--version 2.1.0]
+python -m pipeline.simready.compare <run>/official_validate.json [--md comparison.md]
 ```
 
 Exit code 0 when no rule reports an error (warnings are allowed), 1 otherwise, 2 for usage errors.
@@ -144,6 +150,94 @@ Two pitfalls on the way, both in the test rather than the asset:
 
 Reports: `USD_ROOT/simready/transformador_trifasico_fix_report.json` (before, fix summary, after), `MEDIA_ROOT/runs/physx_check/20261218-114939/metrics.json`.
 
-## Comparison with simready-validate (B3)
-| Asset | Ours | Official | Notes |
-|-------|------|----------|-------|
+## Comparison with the official validator (B3)
+
+**What runs.** Isaac Sim 6.2 ships NVIDIA's SimReady rules in the `isaacsim.asset.validation` extension: two wheels, `simready-foundation-tier-core` and `-tier-isaac` (0.0.1a6). They run on the `usd_validation_nvidia` engine (1.22.0, from `omni.asset_validator.core`). Each tier holds profiles (TOML: profile → version → features) and features (JSON: feature → requirement codes). The loader that registers them is not shipped, so the CLI rejects `--profile Prop-Robotics-Physx` (the list of valid profiles is empty). `compare.resolve_profile` reads the tier files instead. `official_validate` enables the resulting requirements on a `ValidationEngine` (codes are namespaced: `com.nvidia.simready.UN.006`, else `com.nvidia.usd.*`) and runs both validators on the same files in one Kit process.
+
+**Profile.** `Prop-Robotics-Physx` 2.1.0 (latest; the roadmap's "Robotics-Prop"): 6 features, 43 requirements, all with a registered checker. Added to them: 9 official requirements that are not in the profile but share an ID with one of ours (UN.001, UN.002, UN.003, VG.019, RB.COL.001, SL.001, SL.003, SL.NV.002, AA.003). Total 52.
+
+### Fixtures: does each validator catch the defect?
+
+Each broken fixture breaks one of our rules. A validator "catches" it when it reports that rule's ID on the fixture and not on `good.usda`.
+
+| Fixture (rule broken) | Ours | Official | In profile | Verdict | Official also flags |
+|---|---|---|---|---|---|
+| AA.001 | yes | yes | yes | agree | NP.008 |
+| AA.003 | yes | yes | no | agree | AA.001, NP.008 |
+| FT.MAT.001 | yes | - | no | no official rule | VM.MAT.001 |
+| HI.001 | yes | yes | yes | agree | - |
+| HI.003 | yes | yes | yes | agree | - |
+| HI.004 | yes | yes | yes | agree | HI.003 |
+| RB.003 | yes | yes | yes | agree | - |
+| RB.005 | yes | yes | yes | agree | - |
+| RB.007 | yes | yes | yes | agree | - |
+| RB.COL.001 | yes | no | no | ours only | - |
+| SL.001 | yes | on good too | no | official flags good too | - |
+| SL.003 | yes | no | no | ours only | - |
+| SL.NV.002 | yes | no | no | ours only | - |
+| UN.001 | yes | yes | no | agree | UN.006 |
+| UN.002 | yes | yes | no | agree | UN.007 |
+| UN.003 | yes | no | no | ours only | - |
+| UN.006 | yes | yes | yes | agree | - |
+| UN.007 | yes | yes | yes | agree | - |
+| VG.002 | yes | no | yes | ours only | - |
+| VG.014 | yes | yes | yes | agree | - |
+| VG.019 | yes | yes | no | agree | - |
+| VG.028 | yes | yes | yes | agree | - |
+
+Agree 15 of 22. FT.MAT.001 is our own ID, but the official VM.MAT.001 catches the same fixture, so in substance 16.
+
+**Why the other six differ** (read from the official checkers' source):
+
+| Rule | Official behaviour | Ours |
+|---|---|---|
+| UN.003 | Never fires. It tests `UsdPhysics.GetStageKilogramsPerUnit(stage) is None`, but that call returns the fallback 1.0 when nothing is authored (checked on the fixture). `StageHasAuthoredKilogramsPerUnit` is the test that works. | Flags physics without authored `kilogramsPerUnit` |
+| VG.002 | Checks that `extent` exists (and has as many time samples as `points`), not that it matches the points | Compares `extent` with the bounds of `points` |
+| RB.COL.001 | Same text, "Colliding Gprims must apply the Collision API", read the other way: flags `CollisionAPI` on a prim that is not a Gprim | Flags an asset, or a rigid body, with no collider at all |
+| SL.001, SL.003, SL.NV.002 | Reads only the `SemanticsLabelsAPI` instance `wikidata_qcode`, values `Q` + digits (Wikidata items). Our fixtures label in `class`, so SL.001 already fails on `good`, and the SL.003 / SL.NV.002 fixtures (which break the `class` labels) look the same as `good` | Reads the `class` taxonomy, the one Replicator writes into annotator output (module F) |
+
+**What the official validator checks and we don't.** These fire on `good.usda`:
+
+| Code | Requirement | Cost to add |
+|---|---|---|
+| NP.005 | The asset file sits in `<asset>/<…>/<asset>.usd` (folder named after the asset) | packaging |
+| NP.006 | SimReady metadata in `customLayerData["simready_metadata"]` or a sidecar JSON | small |
+| GSP.001 | At least one grasp-vector prim | a prop for grasping |
+| PMT.001 | Every collider has a `material:binding:physics` | small; the B2 fixer already binds them |
+| SL.001 (QCode) | `wikidata_qcode` labels | small in the fixer, plus looking up Q-codes |
+
+On the 23 fixtures there is also one official crash. `NormalsWindingsChecker` (VG.029) raises `Index out of range` on `VG_014.usda`, the mesh with a face index past the end of `points`. The engine reports it as severity ERROR, not as a finding. The official VG.014 does catch the defect itself.
+
+### Transformer
+
+Issue count per code, ours / official. Every code either validator reported is listed.
+
+| Code | A1 raw HOOPS | A2 `_opt` | B2 fixed |
+|---|---|---|---|
+| UN.007 | 1 / 1 | 0 / 0 | 0 / 0 |
+| RB.COL.001 | 1 / 0 | 1 / 0 | 0 / 0 |
+| SL.001 | 250 / 250 | 250 / 250 | 0 / 250 |
+| RB.001 (rigid bodies exist) | - / 1 | - / 1 | - / 1 |
+| NP.005, NP.006, GSP.001 | - / 3 | - / 3 | - / 3 |
+| **Total** | **252 / 255** | **251 / 254** | **0 / 254** |
+
+- Both see the same 250 unlabelled meshes before the fix. After the fix, ours passes and the official SL.001 still fails on all 250: the B2 labels are `class`, not `wikidata_qcode`.
+- RB.001 fails on all three versions. The profile is for props (dynamic, graspable objects); a 2.2 t transformer is static equipment, so `Prop-Robotics-*` is the wrong target for it. None of the 9 profiles in the tiers is for static equipment: `Prop-Robotics-{Neutral,Physx,Isaac}`, `Robot-Body-{Neutral,Isaac,Runnable}`, `Package{,-NoBOM,-Candidate}`.
+- PMT.001 passes after B2: all 250 colliders resolve a physics material. That confirms the B2 binding fix (`strongerThanDescendants`) from the official side.
+
+**Speed.** Same files, same Kit process, same USD build:
+
+| | Ours | Official |
+|---|---|---|
+| Transformer (250 meshes, 80 unique) | 3.4–3.5 s | 11.5–11.9 s |
+| 23 fixtures | 0.16 s | 1.09 s |
+
+The official engine runs with its defaults (`variants=True`, `instance_prototypes=True`: every variant set and every instance prototype is validated as well); the cause of the gap was not profiled. The whole run took 60 s: 46.6 s of validation, the rest Kit start-up and loading the extension.
+
+### Takeaways
+
+- 21 of our 22 rules have an official requirement with the same ID. They agree on 15. The other 6: an official bug (UN.003), a narrower official check (VG.002), the same text read the other way (RB.COL.001), and a different label taxonomy (SL.001, SL.003, SL.NV.002).
+- The biggest gap for SimReady compliance is semantics: the official profile wants Wikidata Q-codes (`wikidata_qcode`); the SDG pipeline wants readable classes (`class`). An asset can carry both. That is a fixer change: a `qcode` column in the profile (see Backlog).
+- The NP.* packaging rules and GSP.001 matter for publishing a SimReady prop, not for this twin's simulation; they stay out of our validator.
+
+Run: `MEDIA_ROOT/runs/official_validate/20261218-225753/` (`official_validate.json`, `comparison.md`).

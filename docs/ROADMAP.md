@@ -58,7 +58,7 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 - [~] **B2 Fixer** (6 h)
   - `--fix`: colliders (convex decomposition for dynamic parts, mesh/none for static), mass from density table, class labels from a name map, physics material.
   - DoD: fixed assets pass B1; diff summary printed.
-- [ ] **B3 Compare with official validator** (4 h)
+- [~] **B3 Compare with official validator** (4 h)
   - Run NVIDIA `simready-validate` (e.g. `Robotics-Prop` profile) on the same assets; table of agreements/differences in `pipeline/simready/README.md`.
 - [ ] **D1 Cell scene** (6 h)
   - `scenes/cell.usda`: sublayers for layout, lighting, assets. Assets referenced by search path (`@simready/<name>.usd@`), resolved via `PXR_AR_DEFAULT_SEARCH_PATH` from `.env` — no absolute paths in scenes.
@@ -115,7 +115,7 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 
 ## Backlog (not before v0.4)
 
-Docker/Linux headless in the cloud · Isaac Lab small task · Cosmos Transfer augmentation · MJCF/Gazebo export · Kit app streaming · scan → USD via NuRec / Gaussian splats · Houdini Solaris procedural asset variants.
+SimReady semantics: `wikidata_qcode` labels next to `class` (a `qcode` per part in the fixer profile, Q-codes checked on wikidata.org), so the official SL.001 passes (found in B3) · Docker/Linux headless in the cloud · Isaac Lab small task · Cosmos Transfer augmentation · MJCF/Gazebo export · Kit app streaming · scan → USD via NuRec / Gaussian splats · Houdini Solaris procedural asset variants.
 
 ---
 
