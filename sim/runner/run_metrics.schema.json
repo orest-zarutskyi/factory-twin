@@ -7,7 +7,7 @@
   "required": ["schema", "task", "scene", "started", "status", "timings", "env", "metrics"],
   "properties": {
     "schema": {"const": "factory-twin.run/1"},
-    "task": {"enum": ["open", "coverage", "trajectory"]},
+    "task": {"enum": ["open", "coverage", "trajectory", "capture"]},
     "scene": {"type": "string"},
     "started": {"type": "string", "description": "local time, ISO 8601"},
     "status": {"enum": ["ok", "failed"]},

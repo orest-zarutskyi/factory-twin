@@ -1,0 +1,50 @@
+{
+  "task": "capture",
+  "source": "2026-12-19T10:35:34, Isaac Sim 6.2.0-rc.14+release.52805.02189a84.gl, git 0fb6edcfe2a584e45bc58c10d75e0a942c890778",
+  "checks": [
+    {
+      "path": "metrics.camera_timing.max_offset_frames",
+      "max": 1.0
+    },
+    {
+      "path": "metrics.camera_timing.monotonic_after_settle",
+      "equals": true
+    },
+    {
+      "path": "metrics.floor.median_z_m",
+      "value": 0.0,
+      "abs_tol": 0.005
+    },
+    {
+      "path": "metrics.lidar_timing.period_ms_median",
+      "value": 100.0,
+      "abs_tol": 0.01
+    },
+    {
+      "path": "metrics.lidar_timing.points_median",
+      "value": 78989,
+      "rel_tol": 0.02
+    },
+    {
+      "path": "metrics.lidar_vs_depth.agree_pct",
+      "value": 83.96,
+      "abs_tol": 1.0
+    },
+    {
+      "path": "metrics.lidar_vs_depth.conflict_pct",
+      "max": 3.0
+    },
+    {
+      "path": "metrics.lidar_vs_depth.median_abs_err_m",
+      "max": 0.005
+    },
+    {
+      "path": "metrics.pairing.max_gap_ms",
+      "max": 50.0
+    },
+    {
+      "path": "status",
+      "equals": "ok"
+    }
+  ]
+}

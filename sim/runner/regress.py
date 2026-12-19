@@ -57,6 +57,18 @@ RULES: dict[str, list[tuple[str, dict[str, object]]]] = {
         ("metrics.modes.*.joints.*.rms_deg", {"rel_tol": 0.1, "abs_tol": 0.02}),
         ("metrics.modes.*.fk_check_max_mm", {"max_factor": 2.0, "max_floor": 1.0}),
     ],
+    "capture": [
+        ("status", {"equals": True}),
+        ("metrics.camera_timing.max_offset_frames", {"max_factor": 1.0, "max_floor": 1.0}),
+        ("metrics.camera_timing.monotonic_after_settle", {"equals": True}),
+        ("metrics.lidar_timing.period_ms_median", {"abs_tol": 0.01}),
+        ("metrics.lidar_timing.points_median", {"rel_tol": 0.02}),
+        ("metrics.pairing.max_gap_ms", {"max_factor": 1.0, "max_floor": 50.0}),
+        ("metrics.lidar_vs_depth.agree_pct", {"abs_tol": 1.0}),
+        ("metrics.lidar_vs_depth.conflict_pct", {"max_factor": 1.5, "max_floor": 3.0}),
+        ("metrics.lidar_vs_depth.median_abs_err_m", {"max_factor": 2.0, "max_floor": 0.005}),
+        ("metrics.floor.median_z_m", {"abs_tol": 0.005}),
+    ],
 }
 
 

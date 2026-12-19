@@ -79,7 +79,7 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 
 - [ ] **F0 Real evaluation set first** (8 h, needs Q3)
   - Defect classes (e.g. missing bolt, misaligned clamp, foreign object). 100–300 real images, labeled, held out. Dataset card. Never used for tuning synthetic parameters.
-- [ ] **E2 RTX LiDAR + depth + synchronized capture** (8 h)
+- [~] **E2 RTX LiDAR + depth + synchronized capture** (8 h)
   - Multi-sensor capture through Replicator; check timestamps are aligned.
 - [ ] **F1 Replicator SDG** (14 h)
   - Randomize lighting, materials (MDL / OmniPBR swaps), poses, camera jitter, distractors; COCO boxes + segmentation; fixed seeds; dataset card (counts, class balance, seconds per frame).

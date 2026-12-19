@@ -2,7 +2,7 @@
 
 Camera placement from config, coverage of floor and workstation zones, RTX LiDAR and synchronized multi-sensor capture.
 
-Roadmap: E1 Coverage v1 · E2 RTX LiDAR + synchronized capture
+Roadmap: E1 Coverage v1 · E2 RTX LiDAR + synchronized capture (see the E2 section for its metrics)
 
 ## Metrics
 Covered = seen by at least one camera. At res = seen with ≥ 100 px/m (1 cm per pixel).
@@ -76,3 +76,90 @@ the venv needs no imaging library), `run_coverage.py` (Kit). Tests: `tests/test_
 Limits of v1: static scene (one robot pose, no operator; D3 adds the operator), colliders
 stand in for visible geometry, no lens distortion, no lighting or exposure (a pixel counts as
 seen if it is in view).
+
+## E2 · RTX lidar + depth, synchronized capture
+
+```powershell
+D:\apps\nvidia\isaac-sim-6.2.0\python.bat -m sim.camera_coverage.run_capture [--scene scenes/cell_public.usda]
+D:\apps\nvidia\isaac-sim-6.2.0\python.bat -m sim.runner.run --task capture   # same, through the J1 runner
+```
+
+One Isaac Sim process, one clock. The timeline plays and every Kit frame (1/60 s) the script
+reads two sensors:
+- **RGB-D camera**: `cam_ws` from `cameras.toml` at half resolution (960 × 540, 90° HFOV).
+  One render product carries the `rgb`, `distance_to_image_plane` and `ReferenceTime`
+  annotators.
+- **RTX lidar**: the default rotary OmniLidar of Isaac Sim 6.2 (128 channels, 10 Hz,
+  ±15° vertical). It is created with `isaacsim.sensors.experimental.rtx.Lidar`, outputs
+  Cartesian points in the world frame, and is read through `LidarSensor` and the
+  `GenericModelOutput` annotator.
+
+The lidar's ±15° fan, mounted level, misses everything near the floor. It sits on a 2.4 m post
+in the south-west corner instead, tilted 25° towards the cell (`multisensor.tilt_quaternion`).
+
+Two checks, both in pure code (`multisensor.py`):
+- **Timing.**
+  - Each camera frame's reference time is compared with the timeline time.
+  - Each lidar scan's start and end times are compared with the time it was read.
+  - Each camera frame is paired with the nearest scan.
+- **Geometry.**
+  - The lidar points are projected into the depth camera, and their depth along the camera
+    axis is compared with the depth image.
+  - The sensors look from different places, so a point behind the surface the camera sees is
+    hidden from the camera ("occluded"): that is not an error.
+  - A point well in front of that surface ("conflict") is an error.
+
+### Metrics
+
+Run `run_capture/base` (`cell.usda`, cobot at home, 120 frames = 2 s), RTX 4070 Ti:
+
+| Check | Result |
+|-------|-------:|
+| Camera frames with reference time = simulation time | 116 / 119 stamped (exact from frame 6 on) |
+| Largest camera offset | 1 frame (16.7 ms), during warm-up only |
+| Lidar scans, period | 20 scans, 100.0 ms each, 0 ms jitter |
+| Points per scan | 78 989 |
+| Camera frame → nearest scan | ≤ 50 ms (half a period) for 119 / 119 frames |
+| Lidar points in the camera view | 71 039 |
+| … agree with the depth image (< 2 cm) | 84.0 % (median error 1.4 mm) |
+| … hidden from the camera (occluded) | 15.3 % |
+| … in conflict (in front of the depth surface by 2 cm or more) | 0.76 % |
+| P95 error of the visible points | 6 mm |
+| Floor returns (|z| < 5 cm), median height | 0.0 mm (P95 2.1 mm), 46 926 points |
+| Kit frame with both sensors, p50 / p95 | 15.4 / 23.6 ms |
+
+The public scene (`cell_public.usda`, placeholder transformer): 78 864 points/scan, 81.9 %
+agree, 1.8 % conflict, 1.4 mm median error.
+
+Reading the numbers:
+- **Timing.**
+  - Both sensors are stamped from the simulation clock. Once the renderer has settled, every
+    camera frame carries exactly its simulation time.
+  - Lidar scans end on exact 100 ms boundaries.
+  - The first frames after `play` have no reference time, and one frame is stamped a frame
+    ahead. Anything that consumes the data (Replicator writers, the I1 ROS 2 bridge) should
+    skip the first ~6 frames.
+- **Geometry.**
+  - The two sensors agree to about a millimetre where both see the same surface.
+  - The 0.8 % of conflicting points sit on object edges: a lidar return lands on the edge of
+    a part while the pixel it projects to sees the floor behind it.
+
+Output (local, `<MEDIA_ROOT>/runs/sensor_capture/<ts>/`):
+- `rgb.png`;
+- `depth_mm.png` (16-bit, mm);
+- `lidar_last_scan.ply` (world frame);
+- `lidar_over_rgb.png` (the lidar points drawn into the camera image, coloured by range);
+- `metrics.json`, which also holds the per-frame camera offsets.
+
+Regression: `sim/runner/baselines/capture.json` holds 10 checks: timing, points per scan,
+agree/conflict share, median error and floor height.
+
+Files: `multisensor.py` (pure: timing, pairing, projection, tilt, PLY), `run_capture.py`
+(Kit). Tests: `tests/test_multisensor.py`.
+
+Limits:
+- static scene: the robot holds its home pose, so the lidar's motion distortion over a
+  100 ms scan is not tested;
+- one lidar model, no noise model;
+- the camera has no lens distortion;
+- VRAM: one 960 × 540 render product plus the lidar fits the 12 GB card with room to spare.

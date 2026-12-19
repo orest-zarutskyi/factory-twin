@@ -66,11 +66,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def run(simulation_app, settings, args: argparse.Namespace, out_dir: Path) -> dict[str, object]:
     """Everything after SimulationApp started; also called by the J1 runner."""
-    from isaacsim.core.experimental.prims import Articulation
     from isaacsim.core.simulation_manager import SimulationManager
     from omni.physx import get_physx_scene_query_interface
 
-    from sim.cobot_cell import pick_place
     from sim.cobot_cell.cell import zones
     from sim.runner.kit_stage import open_scene
 
@@ -83,18 +81,7 @@ def run(simulation_app, settings, args: argparse.Namespace, out_dir: Path) -> di
 
     SimulationManager.setup_simulation(dt=1 / 120)
     SimulationManager.initialize_physics()
-    robot_pose = None
-    if stage.GetPrimAtPath(COBOT):
-        import numpy as np
-
-        robot = Articulation(COBOT)
-        names = list(robot.dof_names)
-        home = dict(zip(names, pick_place.HOME, strict=False))
-        q = np.array([[home.get(n, 0.0) for n in names]], dtype=np.float32)
-        robot.set_dof_positions(q)
-        robot.set_dof_position_targets(q)
-        SimulationManager.step(steps=2)
-        robot_pose = "home"
+    robot_pose = put_robot_home(stage)
     query = get_physx_scene_query_interface()
 
     t0 = time.perf_counter()
@@ -181,11 +168,47 @@ def run(simulation_app, settings, args: argparse.Namespace, out_dir: Path) -> di
     return metrics
 
 
+def put_robot_home(stage) -> str | None:
+    """Physics must be initialized. Returns "home", or None when the scene has no cobot."""
+    if not stage.GetPrimAtPath(COBOT):
+        return None
+    import numpy as np
+    from isaacsim.core.experimental.prims import Articulation
+    from isaacsim.core.simulation_manager import SimulationManager
+
+    from sim.cobot_cell import pick_place
+
+    robot = Articulation(COBOT)
+    names = list(robot.dof_names)
+    home = dict(zip(names, pick_place.HOME, strict=False))
+    q = np.array([[home.get(n, 0.0) for n in names]], dtype=np.float32)
+    robot.set_dof_positions(q)
+    robot.set_dof_position_targets(q)
+    SimulationManager.step(steps=2)
+    return "home"
+
+
+def define_camera(stage, path: str, cam):
+    """A USD camera with the pose and field of view of a coverage `Camera`."""
+    from pxr import Gf, UsdGeom
+
+    usd_cam = UsdGeom.Camera.Define(stage, path)
+    # USD keeps apertures and focal length in the same unit; only the ratio sets the FOV.
+    aperture = 36.0
+    usd_cam.CreateHorizontalApertureAttr(aperture)
+    usd_cam.CreateVerticalApertureAttr(aperture * cam.height / cam.width)
+    usd_cam.CreateFocalLengthAttr(aperture / 2 / math.tan(math.radians(cam.hfov_deg) / 2))
+    usd_cam.CreateClippingRangeAttr((0.05, 100.0))
+    eye, target, up = Gf.Vec3d(*cam.position), Gf.Vec3d(*cam.target), Gf.Vec3d(0, 0, 1)
+    view = Gf.Matrix4d().SetLookAt(eye, target, up)
+    usd_cam.AddTransformOp().Set(view.GetInverse())
+    return usd_cam
+
+
 def render_views(simulation_app, stage, sets, out_dir: Path) -> dict[str, str]:
     import numpy as np
     import omni.replicator.core as rep
     from PIL import Image
-    from pxr import Gf, UsdGeom
 
     done = {}
     for cam_set in sets:
@@ -193,16 +216,7 @@ def render_views(simulation_app, stage, sets, out_dir: Path) -> dict[str, str]:
             if cam.name in done:
                 continue
             path = f"/World/CoverageCameras/{cam.name}"
-            usd_cam = UsdGeom.Camera.Define(stage, path)
-            # USD keeps apertures and focal length in the same unit; only the ratio sets the FOV.
-            aperture = 36.0
-            usd_cam.CreateHorizontalApertureAttr(aperture)
-            usd_cam.CreateVerticalApertureAttr(aperture * cam.height / cam.width)
-            usd_cam.CreateFocalLengthAttr(aperture / 2 / math.tan(math.radians(cam.hfov_deg) / 2))
-            view = Gf.Matrix4d().SetLookAt(
-                Gf.Vec3d(*cam.position), Gf.Vec3d(*cam.target), Gf.Vec3d(0, 0, 1)
-            )
-            usd_cam.AddTransformOp().Set(view.GetInverse())
+            define_camera(stage, path, cam)
             rp = rep.create.render_product(path, (cam.width // 2, cam.height // 2))
             annotator = rep.AnnotatorRegistry.get_annotator("rgb")
             annotator.attach(rp)

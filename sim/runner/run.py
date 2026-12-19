@@ -36,6 +36,7 @@ TASK_MODULES = {
     "open": "sim.cobot_cell.open_cell",
     "coverage": "sim.camera_coverage.run_coverage",
     "trajectory": "sim.cobot_cell.cobot_trajectory",
+    "capture": "sim.camera_coverage.run_capture",
 }
 assert set(TASK_MODULES) == set(TASKS)
 

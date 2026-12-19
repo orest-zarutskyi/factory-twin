@@ -23,7 +23,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 SCHEMA_ID = "factory-twin.run/1"
-TASKS = ("open", "coverage", "trajectory")
+TASKS = ("open", "coverage", "trajectory", "capture")
 STATUSES = ("ok", "failed")
 
 _REQUIRED: dict[str, type | tuple[type, ...]] = {
