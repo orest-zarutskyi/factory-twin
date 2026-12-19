@@ -23,9 +23,12 @@ strongest first:
 
 | Layer | Content |
 |-------|---------|
-| `cell/assets.usda` | transformer `@simready/transformador_trifasico.usd@` (B2 output) and the UR10e `@converted/ur10e/ur10e/ur10e.usda@` |
+| `cell/assets.usda` | transformer (variant set `model`: `cad` = `@simready/transformador_trifasico.usd@` from B2, default; `placeholder` = `@./transformer_placeholder.usda@`) and the UR10e `@converted/ur10e/ur10e/ur10e.usda@` |
 | `cell/lighting.usda` | dome light + two rect lights over the assembly area and the workstation |
 | `cell/layout.usda` | `/World`, physics scene, 8 × 6 m floor, aisle marking, workstation (top at 0.9 m), cobot pedestal (top at 0.9 m), zones |
+
+`scenes/cell_public.usda` is the same cell with the `placeholder` transformer, for public
+renders (see `sim/release/README.md`).
 
 Zones are guide-purpose cubes under `/World/Zones` with `custom string twin:zoneKind`
 (`floor` / `workstation`). They do not render, but `cell.zones()` reads them as rectangles

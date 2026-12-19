@@ -12,16 +12,36 @@ over "World"
     def Xform "Assets"
     {
         def Xform "Transformer" (
-            doc = "SimReady transformer (B2). Bounding box 1.65 x 0.99 x 1.78 m, min z = -1.12 in its own frame: lifted to stand on the floor, centred on the assembly spot."
+            doc = """SimReady transformer (B2). Bounding box 1.65 x 0.99 x 1.78 m, min z = -1.12 in its own frame: lifted to stand on the floor, centred on the assembly spot.
+Variant set `model`: `cad` is the GrabCAD asset (local use only until the author's written permission is recorded in docs/DATA_SOURCES.md); `placeholder` is a primitive stand-in of the same size for public renders (scenes/cell_public.usda selects it)."""
+            variants = {
+                string model = "cad"
+            }
+            prepend variantSets = "model"
         )
         {
             double3 xformOp:translate = (-0.3, -0.029, 1.12)
             uniform token[] xformOpOrder = ["xformOp:translate"]
+            variantSet "model" = {
+                "cad" {
+                    def "Asset" (
+                        prepend references = @simready/transformador_trifasico.usd@
+                    )
+                    {
+                    }
 
-            def "Asset" (
-                prepend references = @simready/transformador_trifasico.usd@
-            )
-            {
+                }
+                "placeholder" {
+                    def Xform "Asset" (
+                        doc = "Undo the parent's lift: the placeholder already stands on z = 0, centred on x/y."
+                        prepend references = @./transformer_placeholder.usda@
+                    )
+                    {
+                        double3 xformOp:translate = (0.3, 0.029, -1.12)
+                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                    }
+
+                }
             }
         }
 

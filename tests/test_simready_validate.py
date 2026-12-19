@@ -141,3 +141,19 @@ def test_cli_list_and_usage_errors(capsys):
     assert exc.value.code == 2
     with pytest.raises(SystemExit):
         main([str(HERE / "good.usda"), "--rules", "NOPE"])
+
+
+def test_asset_paths_inside_variants(tmp_path):
+    """Variant set paths (/Prim{set=}) have no prim spec: walking them must not crash, and
+    references inside each variant are still collected (AA.001 sees them)."""
+    stage = Usd.Stage.CreateNew(str(tmp_path / "v.usda"))
+    vset = stage.DefinePrim("/A", "Xform").GetVariantSets().AddVariantSet("m")
+    for name, ref in (("x", "./x.usda"), ("y", "/abs/y.usda")):
+        vset.AddVariant(name)
+        vset.SetVariantSelection(name)
+        with vset.GetVariantEditContext():
+            stage.DefinePrim("/A/R").GetReferences().AddReference(ref)
+    vset.SetVariantSelection("x")
+    stage.GetRootLayer().Save()
+    paths = sorted(p for _, p in Context(stage).asset_paths)
+    assert paths == ["./x.usda", "/abs/y.usda"]

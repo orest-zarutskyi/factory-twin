@@ -133,3 +133,25 @@ def test_cobot_on_its_mount(stage):
         "/World/Assets/Cobot/UR10e"
     )
     assert dict(spec.variantSelections) == {"Physics": "physx"}
+
+
+def test_public_scene_uses_the_placeholder():
+    public = Usd.Stage.Open(str(cell.SCENE.parent / "cell_public.usda"))
+    vsets = public.GetPrimAtPath("/World/Assets/Transformer").GetVariantSets()
+    assert vsets.GetVariantSelection("model") == "placeholder"
+    assert cell.unresolved_references(public) == []
+    box = cell.world_range(public, "/World/Assets/Transformer")
+    assert box.GetMin()[2] == pytest.approx(0.0, abs=1e-6)
+    assert box.GetMax()[2] == pytest.approx(1.775, abs=1e-3)  # same height as the CAD asset
+    assert box.GetMax()[0] == pytest.approx(0.8226, abs=1e-3)
+    gprims = [
+        p for p in public.Traverse() if p.IsA(UsdGeom.Gprim) and "/Transformer/" in str(p.GetPath())
+    ]
+    assert gprims and all(p.HasAPI(UsdPhysics.CollisionAPI) for p in gprims)
+
+
+def test_private_scene_keeps_the_cad_model():
+    spec = Sdf.Layer.FindOrOpen(str(cell.SCENE.parent / "cell" / "assets.usda")).GetPrimAtPath(
+        "/World/Assets/Transformer"
+    )
+    assert dict(spec.variantSelections) == {"model": "cad"}

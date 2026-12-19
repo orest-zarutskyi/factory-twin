@@ -1,0 +1,817 @@
+#usda 1.0
+(
+    defaultPrim = "Placeholder"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Placeholder" (
+    doc = "Primitive stand-in for the CAD transformer, for public renders (R0.1)."
+)
+{
+    def "Looks"
+    {
+        def Material "Paint"
+        {
+            token outputs:surface.connect = </Placeholder/Looks/Paint/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.42, 0.47, 0.5)
+                float inputs:metallic = 0.4
+                float inputs:roughness = 0.45
+                token outputs:surface
+            }
+        }
+
+        def Material "Porcelain"
+        {
+            token outputs:surface.connect = </Placeholder/Looks/Porcelain/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.48, 0.24, 0.12)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.2
+                token outputs:surface
+            }
+        }
+
+        def Material "Steel"
+        {
+            token outputs:surface.connect = </Placeholder/Looks/Steel/Shader.outputs:surface>
+
+            def Shader "Shader"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.62, 0.63, 0.65)
+                float inputs:metallic = 0.9
+                float inputs:roughness = 0.35
+                token outputs:surface
+            }
+        }
+    }
+
+    def Scope "Geometry"
+    {
+        def Cube "Skid" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Steel>
+            double size = 1
+            float3 xformOp:scale = (1.3, 0.8, 0.08)
+            double3 xformOp:translate = (0, 0, 0.04)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Tank" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (1, 0.7, 1.05)
+            double3 xformOp:translate = (0, 0, 0.605)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Cover" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (1.1, 0.8, 0.05)
+            double3 xformOp:translate = (0, 0, 1.155)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.51, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.5604333333333333, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.6108666666666667, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.6613, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.7117333333333333, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.7621666666666667, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_L6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (-0.8126, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Header_L" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.3126, 0.08, 0.06)
+            double3 xformOp:translate = (-0.6563, 0, 1.05)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.51, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.5604333333333333, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R2" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.6108666666666667, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R3" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.6613, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R4" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.7117333333333333, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R5" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.7621666666666667, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Fin_R6" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.02, 0.6, 0.85)
+            double3 xformOp:translate = (0.8126, 0, 0.625)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Header_R" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Paint>
+            double size = 1
+            float3 xformOp:scale = (0.3126, 0.08, 0.06)
+            double3 xformOp:translate = (0.6563, 0, 1.05)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Xform "HV_0"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.48
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.045
+                double3 xformOp:translate = (-0.3, -0.15, 1.4200000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (-0.3, -0.15, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (-0.3, -0.15, 1.3350000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (-0.3, -0.15, 1.4300000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (-0.3, -0.15, 1.5250000000000004)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (-0.3, -0.15, 1.62)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.02025
+                double3 xformOp:translate = (-0.3, -0.15, 1.685)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "HV_1"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.48
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.045
+                double3 xformOp:translate = (0, -0.15, 1.4200000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0, -0.15, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0, -0.15, 1.3350000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0, -0.15, 1.4300000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0, -0.15, 1.5250000000000004)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0, -0.15, 1.62)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.02025
+                double3 xformOp:translate = (0, -0.15, 1.685)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "HV_2"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.48
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.045
+                double3 xformOp:translate = (0.3, -0.15, 1.4200000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0.3, -0.15, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0.3, -0.15, 1.3350000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0.3, -0.15, 1.4300000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0.3, -0.15, 1.5250000000000004)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_4" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.08549999999999999
+                double3 xformOp:translate = (0.3, -0.15, 1.62)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.02025
+                double3 xformOp:translate = (0.3, -0.15, 1.685)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "LV_0"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.22
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.03
+                double3 xformOp:translate = (-0.27, 0.2, 1.2900000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.27, 0.2, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.27, 0.2, 1.3000000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.27, 0.2, 1.3600000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.0135
+                double3 xformOp:translate = (-0.27, 0.2, 1.425)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "LV_1"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.22
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.03
+                double3 xformOp:translate = (-0.09, 0.2, 1.2900000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.09, 0.2, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.09, 0.2, 1.3000000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (-0.09, 0.2, 1.3600000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.0135
+                double3 xformOp:translate = (-0.09, 0.2, 1.425)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "LV_2"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.22
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.03
+                double3 xformOp:translate = (0.09, 0.2, 1.2900000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.09, 0.2, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.09, 0.2, 1.3000000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.09, 0.2, 1.3600000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.0135
+                double3 xformOp:translate = (0.09, 0.2, 1.425)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Xform "LV_3"
+        {
+            def Cylinder "Core" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.22
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.03
+                double3 xformOp:translate = (0.27, 0.2, 1.2900000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_0" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.27, 0.2, 1.2400000000000002)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.27, 0.2, 1.3000000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Shed_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.015
+                rel material:binding = </Placeholder/Looks/Porcelain>
+                double radius = 0.056999999999999995
+                double3 xformOp:translate = (0.27, 0.2, 1.3600000000000003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cylinder "Terminal" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+            )
+            {
+                uniform token axis = "Z"
+                double height = 0.05
+                rel material:binding = </Placeholder/Looks/Steel>
+                double radius = 0.0135
+                double3 xformOp:translate = (0.27, 0.2, 1.425)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+        }
+
+        def Cylinder "Conservator" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            uniform token axis = "X"
+            double height = 0.75
+            rel material:binding = </Placeholder/Looks/Paint>
+            double radius = 0.12
+            double3 xformOp:translate = (0, 0.36, 1.6549999999999998)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Cube "Bracket_0" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Steel>
+            double size = 1
+            float3 xformOp:scale = (0.04, 0.04, 0.475)
+            double3 xformOp:translate = (-0.25, 0.36, 1.4175)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Cube "Bracket_1" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </Placeholder/Looks/Steel>
+            double size = 1
+            float3 xformOp:scale = (0.04, 0.04, 0.475)
+            double3 xformOp:translate = (0.25, 0.36, 1.4175)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+}
+

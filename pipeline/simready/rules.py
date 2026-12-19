@@ -122,6 +122,8 @@ def _collect(layer: Sdf.Layer, path: Sdf.Path, found: list[tuple[str, str]]) -> 
     name = Path(layer.realPath or layer.identifier).name
     if path.IsPrimPath() or path.IsPrimVariantSelectionPath():
         spec = layer.GetPrimAtPath(path)
+        if spec is None:  # a variant set path (/Prim{set=}) has no prim spec of its own
+            return
         for arcs in (spec.referenceList, spec.payloadList):
             for arc in arcs.GetAddedOrExplicitItems():
                 if arc.assetPath:

@@ -73,6 +73,7 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
   - Single entry: `python.bat -m sim.runner.run --scene scenes/cell.usda --task coverage --out <dir>`; JSON metrics schema; `sim/runner/regress.py` compares to a committed baseline with tolerances.
   - DoD: regression script fails on a deliberate change.
 - [ ] **R0.1 Release v0.1**: module READMEs with metrics, 60–90 s video, exams A1–J1 passed, tag `v0.1`.
+  - Video: `python.bat -m sim.release.make_video` (69 s, placeholder transformer; `--model cad` once the author's permission is recorded). Left: exams, tag.
 
 ## v0.2 — Data and ROS 2 (~4–5 weeks)
 
