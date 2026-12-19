@@ -103,7 +103,32 @@ MATERIALS = {
     "Rust": ((0.45, 0.20, 0.08), 0.0, 0.9),
     "RustStain": ((0.38, 0.17, 0.07), 0.0, 0.95),
     "Hole": ((0.02, 0.02, 0.02), 0.0, 0.9),
+    # distractors
+    "BlackPlastic": ((0.03, 0.03, 0.03), 0.0, 0.45),
+    "RedPlastic": ((0.60, 0.05, 0.04), 0.0, 0.4),
+    "BluePlastic": ((0.05, 0.15, 0.55), 0.0, 0.4),
+    "Cloth": ((0.70, 0.68, 0.62), 0.0, 1.0),
 }
+
+# Things that lie around a bolted joint and are not bolts: a detector must not box them.
+# kind: (shape, size (x, y, z) in metres, materials to pick from)
+DISTRACTORS = {
+    "loose_nut": ("hex", (HEAD_AF, HEAD_AF, NUT_H), ("Zinc", "Steel")),
+    "loose_washer": ("cyl", (WASHER_OD, WASHER_OD, WASHER_T), ("Zinc", "Steel")),
+    "spanner": ("box", (0.18, 0.025, 0.006), ("Steel", "RedPlastic")),
+    "marker": ("rod", (0.13, 0.014, 0.014), ("BlackPlastic", "RedPlastic", "BluePlastic")),
+    "cable": ("rod", (0.35, 0.008, 0.008), ("BlackPlastic", "BluePlastic")),
+    "rag": ("box", (0.14, 0.11, 0.004), ("Cloth",)),
+}
+
+
+@dataclass(frozen=True)
+class Distractor:
+    kind: str
+    x: float
+    y: float
+    turn_deg: float
+    material: str
 
 
 def define_materials(stage, root: str = "/Looks") -> dict[str, object]:
@@ -196,6 +221,43 @@ def build_joint(
         # the bolt itself does not move: more thread shows when the nut backs off
         shank_top = WASHER_T + NUT_H + THREAD_PAST_NUT
         _cylinder(stage, f"{path}/Shank", SHANK_D / 2, shank_top, 0.0, hw)
+    return paths
+
+
+def build_distractors(
+    stage, root: str, items: Sequence[Distractor], mats: Mapping[str, object]
+) -> list[str]:
+    """Loose parts lying on the plate (top face z = 0), labelled `part:distractor`, no class."""
+    from pxr import Gf, UsdGeom, UsdSemantics
+
+    _xform(stage, root)
+    paths = []
+    for k, d in enumerate(items):
+        shape, (sx, sy, sz), _ = DISTRACTORS[d.kind]
+        path = f"{root}/{d.kind}_{k}"
+        _xform(stage, path, (d.x, d.y, 0.0), d.turn_deg)
+        mat = mats[d.material]
+        if shape == "hex":
+            _hex(stage, f"{path}/Geom", sx, sz, 0.0, mat)
+        elif shape == "cyl":
+            _cylinder(stage, f"{path}/Geom", sx / 2, sz, 0.0, mat)
+        elif shape == "rod":
+            c = UsdGeom.Cylinder.Define(stage, f"{path}/Geom")
+            c.CreateRadiusAttr(sy / 2)
+            c.CreateHeightAttr(sx)
+            c.CreateAxisAttr("X")
+            c.AddTranslateOp().Set(Gf.Vec3d(0, 0, sz / 2))
+            _bind(c.GetPrim(), mat)
+        else:
+            b = UsdGeom.Cube.Define(stage, f"{path}/Geom")
+            b.CreateSizeAttr(1.0)
+            b.AddTranslateOp().Set(Gf.Vec3d(0, 0, sz / 2))
+            b.AddScaleOp().Set(Gf.Vec3f(sx, sy, sz))
+            _bind(b.GetPrim(), mat)
+        UsdSemantics.LabelsAPI.Apply(stage.GetPrimAtPath(path), "part").CreateLabelsAttr(
+            ["distractor"]
+        )
+        paths.append(path)
     return paths
 
 

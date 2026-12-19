@@ -122,3 +122,45 @@ def test_colour_temperature_and_args():
     assert cold[2] / cold[0] > warm[2] / warm[0]
     a = parse_args([])
     assert a.frames == 200 and a.seed == 0
+
+
+def test_rle_matches_the_reference_and_counts_area():
+    mask = [
+        [0, 1, 1, 0],
+        [0, 1, 0, 0],
+        [1, 1, 0, 1],
+    ]
+    rle = coco.mask_to_rle(mask)
+    # column-major: col0 = 0,0,1  col1 = 1,1,1  col2 = 1,0,0  col3 = 0,0,1
+    assert rle == {"size": [3, 4], "counts": [2, 5, 4, 1]}
+    assert coco.rle_area(rle) == sum(map(sum, mask))
+    starts_on = coco.mask_to_rle([[1, 0], [1, 0]])
+    assert starts_on["counts"][0] == 0 and coco.rle_area(starts_on) == 2
+
+
+def test_distractors_are_seeded_unlabelled_parts(tmp_path):
+    from sim.sdg.randomize import BACKDROPS, TEXTURE_POOL
+
+    frames = [sample_frame(0, i) for i in range(60)]
+    kinds = {d.kind for f in frames for d in f.distractors}
+    assert kinds == set(bj.DISTRACTORS)
+    assert all(0 <= len(f.distractors) <= 4 for f in frames)
+    assert all(0 <= f.rust_texture < TEXTURE_POOL and f.backdrop in BACKDROPS for f in frames)
+    stage = Usd.Stage.CreateInMemory()
+    mats = bj.define_materials(stage)
+    paths = bj.build_distractors(stage, "/D", frames[0].distractors or frames[1].distractors, mats)
+    for p in paths:
+        prim = stage.GetPrimAtPath(p)
+        assert not UsdSemantics.LabelsAPI(prim, "class").GetLabelsAttr()
+        assert list(UsdSemantics.LabelsAPI(prim, "part").GetLabelsAttr().Get()) == ["distractor"]
+
+
+def test_procedural_textures_are_seeded():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+    from sim.sdg import textures
+
+    a, b = textures.rust_texture(64, 3), textures.rust_texture(64, 3)
+    assert a.shape == (64, 64, 3) and np.array_equal(a, b)
+    wear = textures.paint_wear_texture(64, 5, wear=0.05)
+    assert 0.02 < (wear[..., 0] < 150).mean() < 0.09

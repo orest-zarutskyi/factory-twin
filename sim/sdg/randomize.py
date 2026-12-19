@@ -12,7 +12,7 @@ import math
 import random
 from dataclasses import dataclass
 
-from sim.sdg.bolted_joint import PLATE, BoltSpec, plan_joint
+from sim.sdg.bolted_joint import DISTRACTORS, PLATE, BoltSpec, Distractor, plan_joint
 
 PAINTS = (
     (0.18, 0.30, 0.42),  # blue-grey primer
@@ -22,6 +22,10 @@ PAINTS = (
     (0.80, 0.62, 0.15),  # safety yellow
     (0.55, 0.56, 0.58),  # bare steel
 )
+
+
+BACKDROPS = ("Steel", "Cloth", "BlackPlastic")
+TEXTURE_POOL = 8  # procedural rust / paint-wear textures per dataset (textures.py)
 
 
 @dataclass(frozen=True)
@@ -39,6 +43,11 @@ class FrameParams:
     sun_elevation_deg: float
     sun_azimuth_deg: float
     color_temperature_k: float
+    distractors: tuple[Distractor, ...] = ()
+    rust_texture: int = 0
+    paint_texture: int = 0
+    paint_roughness: float = 0.5
+    backdrop: str = "Steel"
 
 
 def frame_seed(seed: int, index: int) -> int:
@@ -78,4 +87,26 @@ def sample_frame(seed: int, index: int) -> FrameParams:
         sun_elevation_deg=round(rng.uniform(15, 80), 1),
         sun_azimuth_deg=round(rng.uniform(0, 360), 1),
         color_temperature_k=round(rng.uniform(3000, 6500)),
+        distractors=sample_distractors(rng),
+        rust_texture=rng.randrange(TEXTURE_POOL),
+        paint_texture=rng.randrange(TEXTURE_POOL),
+        paint_roughness=round(rng.uniform(0.3, 0.8), 3),
+        backdrop=rng.choice(BACKDROPS),
     )
+
+
+def sample_distractors(rng: random.Random, max_items: int = 4) -> tuple[Distractor, ...]:
+    """0-4 loose parts anywhere on the plate; they may cover bolts (tight boxes handle that)."""
+    out = []
+    for _ in range(rng.randint(0, max_items)):
+        kind = rng.choice(sorted(DISTRACTORS))
+        out.append(
+            Distractor(
+                kind,
+                round(rng.uniform(-0.45, 0.45) * PLATE[0], 4),
+                round(rng.uniform(-0.45, 0.45) * PLATE[1], 4),
+                round(rng.uniform(0, 360), 1),
+                rng.choice(DISTRACTORS[kind][2]),
+            )
+        )
+    return tuple(out)

@@ -77,6 +77,32 @@ class Coco:
         return path
 
 
+def runs_to_rle(height: int, width: int, change_at: Sequence[int], first: int) -> dict:
+    """COCO uncompressed RLE from a binary mask given as run boundaries.
+
+    The mask is flattened in column-major (Fortran) order, as COCO expects; `change_at` are
+    the flat indices where the value changes and `first` is the value of pixel 0. COCO counts
+    always start with a run of zeros (possibly empty).
+    """
+    bounds = [0, *change_at, height * width]
+    counts = [b - a for a, b in zip(bounds, bounds[1:], strict=False)]
+    if first:
+        counts = [0, *counts]
+    return {"size": [height, width], "counts": counts}
+
+
+def mask_to_rle(mask: Sequence[Sequence[int]]) -> dict:
+    """Reference implementation on nested lists (rows of 0/1); used by the tests."""
+    h, w = len(mask), len(mask[0])
+    flat = [mask[r][c] for c in range(w) for r in range(h)]
+    change = [i for i in range(1, len(flat)) if flat[i] != flat[i - 1]]
+    return runs_to_rle(h, w, change, flat[0])
+
+
+def rle_area(rle: dict) -> int:
+    return sum(rle["counts"][1::2])
+
+
 def _pct(values: Sequence[float], q: float) -> float:
     s = sorted(values)
     if not s:

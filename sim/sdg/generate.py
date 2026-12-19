@@ -30,10 +30,12 @@ from pipeline.config import get_settings
 from sim.runner.kit import app_config
 from sim.runner.metrics import write_metrics
 from sim.sdg import coco as coco_mod
-from sim.sdg.bolted_joint import CLASSES, build_joint, define_materials
-from sim.sdg.randomize import sample_frame
+from sim.sdg.bolted_joint import CLASSES, build_distractors, build_joint, define_materials
+from sim.sdg.randomize import TEXTURE_POOL, sample_frame
+from sim.sdg.textures import write_textures
 
 JOINT = "/World/Joint"
+DISTRACT = "/World/Distractors"
 CAMERA = "/World/Camera"
 SIZE = (1024, 768)  # 4:3, like the phone photos of the real set
 
@@ -68,6 +70,62 @@ def kelvin_to_rgb(k: float) -> tuple[float, float, float]:
     return tuple(c / m for c in rgb)
 
 
+def omni_pbr(stage, path: str, **inputs):
+    """An OmniPBR material (the MDL shipped with Kit), textures projected in object space."""
+    import omni.kit.commands
+    from pxr import UsdShade
+
+    omni.kit.commands.execute(
+        "CreateMdlMaterialPrim",
+        mtl_url="OmniPBR.mdl",
+        mtl_name="OmniPBR",
+        mtl_path=path,
+        select_new_prim=False,
+    )
+    material = UsdShade.Material(stage.GetPrimAtPath(path))
+    shader = UsdShade.Shader(stage.GetPrimAtPath(f"{path}/Shader"))
+    # implicit cubes and cylinders carry no UVs, and the plate and backdrop are scaled unit
+    # cubes: project the textures in world space so one tile has the same size everywhere
+    set_input(shader, "project_uvw", True)
+    set_input(shader, "world_or_object", True)
+    set_input(shader, "texture_scale", (4.0, 4.0))
+    for name, value in inputs.items():
+        set_input(shader, name, value)
+    return material, shader
+
+
+def set_input(shader, name: str, value) -> None:
+    from pxr import Gf, Sdf
+
+    if isinstance(value, bool):
+        shader.CreateInput(name, Sdf.ValueTypeNames.Bool).Set(value)
+    elif isinstance(value, str):
+        shader.CreateInput(name, Sdf.ValueTypeNames.Asset).Set(Sdf.AssetPath(value))
+    elif isinstance(value, tuple) and len(value) == 3:
+        shader.CreateInput(name, Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*value))
+    elif isinstance(value, tuple) and len(value) == 2:
+        shader.CreateInput(name, Sdf.ValueTypeNames.Float2).Set(Gf.Vec2f(*value))
+    else:
+        shader.CreateInput(name, Sdf.ValueTypeNames.Float).Set(float(value))
+
+
+def instance_masks(seg) -> dict[str, dict]:
+    """Prim path -> COCO RLE of its instance mask, from the `instance_segmentation` annotator."""
+    import numpy as np
+
+    data = np.asarray(seg["data"])
+    h, w = data.shape[:2]
+    flat_all = data.reshape(h, w).ravel(order="F")
+    out = {}
+    for inst_id, prim_path in seg["info"]["idToLabels"].items():
+        flat = (flat_all == int(inst_id)).astype(np.int8)
+        if not flat.any():
+            continue
+        change = (np.flatnonzero(np.diff(flat)) + 1).tolist()
+        out[str(prim_path)] = coco_mod.runs_to_rle(h, w, change, int(flat[0]))
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     settings = get_settings()
@@ -98,15 +156,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     stage = omni.usd.get_context().get_stage()
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
-    mats = define_materials(stage, "/World/Looks")
-    paint = UsdShade.Shader(stage.GetPrimAtPath("/World/Looks/Paint/Preview"))
+    mats = dict(define_materials(stage, "/World/Looks"))
+    tex = write_textures(out / "textures", TEXTURE_POOL, args.seed)
+    pbr = {
+        name: omni_pbr(stage, f"/World/Looks/Pbr{name}", **inputs)
+        for name, inputs in {
+            "Paint": {"metallic_constant": 0.0},
+            "Rust": {"metallic_constant": 0.0, "reflection_roughness_constant": 0.9},
+            "Zinc": {
+                "diffuse_color_constant": (0.72, 0.73, 0.75),
+                "metallic_constant": 1.0,
+                "reflection_roughness_constant": 0.3,
+            },
+            "Steel": {
+                "diffuse_color_constant": (0.55, 0.56, 0.58),
+                "metallic_constant": 0.85,
+                "reflection_roughness_constant": 0.45,
+            },
+        }.items()
+    }
+    mats.update({k: m for k, (m, _) in pbr.items()})
+    paint, rust = pbr["Paint"][1], pbr["Rust"][1]
 
     # backdrop: the steel member the plate is bolted to, larger than any view
     back = UsdGeom.Cube.Define(stage, "/World/Backdrop")
     back.CreateSizeAttr(1.0)
     back.AddTranslateOp().Set(Gf.Vec3d(0, 0, -0.012 - 0.01))
     back.AddScaleOp().Set(Gf.Vec3f(4.0, 4.0, 0.02))
-    UsdShade.MaterialBindingAPI.Apply(back.GetPrim()).Bind(mats["Steel"])
+    back_binding = UsdShade.MaterialBindingAPI.Apply(back.GetPrim())
 
     dome = UsdLux.DomeLight.Define(stage, "/World/Dome")
     sun = UsdLux.DistantLight.Define(stage, "/World/Sun")
@@ -124,8 +201,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     boxes = rep.AnnotatorRegistry.get_annotator(
         "bounding_box_2d_tight", init_params={"semanticTypes": ["class"]}
     )
+    instances = rep.AnnotatorRegistry.get_annotator(
+        "instance_segmentation", init_params={"semanticTypes": ["class"]}
+    )
     rgb.attach(rp)
     boxes.attach(rp)
+    instances.attach(rp)
 
     doc = coco_mod.Coco(
         info={
@@ -142,9 +223,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         if stage.GetPrimAtPath(JOINT):
             stage.RemovePrim(JOINT)
         build_joint(stage, JOINT, f.bolts, mats)
+        if stage.GetPrimAtPath(DISTRACT):
+            stage.RemovePrim(DISTRACT)
+        build_distractors(stage, DISTRACT, f.distractors, mats)
+        back_binding.Bind(mats[f.backdrop])
+        set_input(rust, "diffuse_texture", str(tex["rust"][f.rust_texture]))
+        set_input(paint, "diffuse_texture", str(tex["paint"][f.paint_texture]))
+        set_input(paint, "reflection_roughness_constant", f.paint_roughness)
         for b in f.bolts:
             planned[b.state] += 1
-        paint.GetInput("diffuseColor").Set(Gf.Vec3f(*f.paint))
+        set_input(paint, "diffuse_tint", f.paint)
         color = Gf.Vec3f(*kelvin_to_rgb(f.color_temperature_k))
         dome.CreateIntensityAttr(f.dome_intensity)
         dome.CreateColorAttr(color)
@@ -160,14 +248,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         rep.orchestrator.step(rt_subframes=args.subframes, delta_time=0.0, pause_timeline=False)
         image = np.asarray(rgb.get_data())[:, :, :3]
         bb = boxes.get_data()
+        seg = instances.get_data()
         render_s.append(time.perf_counter() - t0)
 
         name = f"{i:05d}.png"
         Image.fromarray(image).save(out / "images" / name, compress_level=1)
         image_id = doc.add_image(f"images/{name}", SIZE[0], SIZE[1], seed=f.seed)
         id_to_labels = bb["info"]["idToLabels"]
-        for row in bb["data"]:
+        masks = instance_masks(seg)
+        for row, prim_path in zip(bb["data"], bb["info"]["primPaths"], strict=True):
             label = id_to_labels.get(str(row["semanticId"]), {}).get("class", "")
+            rle = masks.get(prim_path)
             occ = float(row["occlusionRatio"]) if "occlusionRatio" in row.dtype.names else None
             doc.add_box(
                 image_id,
@@ -177,6 +268,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 float(row["x_max"]) + 1,
                 float(row["y_max"]) + 1,
                 occlusion=None if occ is None else round(occ, 3),
+                **({"segmentation": rle, "mask_area": coco_mod.rle_area(rle)} if rle else {}),
             )
     doc.write(out / "annotations.json")
     st = coco_mod.stats(doc.to_dict())

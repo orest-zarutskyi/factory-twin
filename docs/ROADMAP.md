@@ -83,6 +83,7 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 - [~] **E2 RTX LiDAR + depth + synchronized capture** (8 h)
   - Multi-sensor capture through Replicator; check timestamps are aligned.
 - [~] **F1 Replicator SDG** (14 h)
+  - Done: procedural bolted joint, OmniPBR + procedural textures, distractors, COCO boxes + RLE masks, seeds, dataset card; set `0-500`. Exam: `docs/exams/F1.md`.
   - Randomize lighting, materials (MDL / OmniPBR swaps), poses, camera jitter, distractors; COCO boxes + segmentation; fixed seeds; dataset card (counts, class balance, seconds per frame).
 - [ ] **F2 Sim-to-real experiment** (12 h)
   - Detector (note: Ultralytics YOLO is AGPL-3.0 — affects repo license; RT-DETR via an Apache-licensed implementation is an alternative).
