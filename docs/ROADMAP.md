@@ -78,10 +78,11 @@ Goal: one asset goes CAD → SimReady USD → scene with a cobot → camera cove
 ## v0.2 — Data and ROS 2 (~4–5 weeks)
 
 - [ ] **F0 Real evaluation set first** (8 h, needs Q3)
+  - SDNET 2025 has to be downloaded by hand (Cloudflare check on Mendeley): see `sim/sdg/README.md`.
   - Defect classes (e.g. missing bolt, misaligned clamp, foreign object). 100–300 real images, labeled, held out. Dataset card. Never used for tuning synthetic parameters.
 - [~] **E2 RTX LiDAR + depth + synchronized capture** (8 h)
   - Multi-sensor capture through Replicator; check timestamps are aligned.
-- [ ] **F1 Replicator SDG** (14 h)
+- [~] **F1 Replicator SDG** (14 h)
   - Randomize lighting, materials (MDL / OmniPBR swaps), poses, camera jitter, distractors; COCO boxes + segmentation; fixed seeds; dataset card (counts, class balance, seconds per frame).
 - [ ] **F2 Sim-to-real experiment** (12 h)
   - Detector (note: Ultralytics YOLO is AGPL-3.0 — affects repo license; RT-DETR via an Apache-licensed implementation is an alternative).
